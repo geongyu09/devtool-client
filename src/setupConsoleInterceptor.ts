@@ -8,6 +8,17 @@ export interface ConsoleMessage {
   timestamp: number;
 }
 
+const ORIGINAL_CONSOLE = {
+  log: console.log,
+  warn: console.warn,
+  error: console.error,
+  info: console.info,
+  debug: console.debug,
+};
+
+// 중복 오버라이드 방지 플래그
+let isInterceptorActive = false;
+
 /**
  * Console 메서드들을 인터셉트하여 DevTools로 전송합니다.
  * 원본 console 동작은 그대로 유지됩니다.
@@ -18,18 +29,14 @@ export interface ConsoleMessage {
 export function setupConsoleInterceptor(
   client: DevToolsPluginClient | null,
 ): () => void {
-  if (!client) {
+  if (!client || isInterceptorActive) {
     return () => {};
   }
 
-  const originalLog = console.log;
-  const originalWarn = console.warn;
-  const originalError = console.error;
-  const originalInfo = console.info;
-  const originalDebug = console.debug;
+  isInterceptorActive = true;
 
   console.log = function (...args: any[]) {
-    originalLog.apply(console, args);
+    ORIGINAL_CONSOLE.log.apply(console, args);
 
     const message: ConsoleMessage = {
       level: "log",
@@ -40,7 +47,7 @@ export function setupConsoleInterceptor(
   };
 
   console.warn = function (...args: any[]) {
-    originalWarn.apply(console, args);
+    ORIGINAL_CONSOLE.warn.apply(console, args);
 
     const message: ConsoleMessage = {
       level: "warn",
@@ -51,7 +58,7 @@ export function setupConsoleInterceptor(
   };
 
   console.error = function (...args: any[]) {
-    originalError.apply(console, args);
+    ORIGINAL_CONSOLE.error.apply(console, args);
 
     const message: ConsoleMessage = {
       level: "error",
@@ -62,7 +69,7 @@ export function setupConsoleInterceptor(
   };
 
   console.info = function (...args: any[]) {
-    originalInfo.apply(console, args);
+    ORIGINAL_CONSOLE.info.apply(console, args);
 
     const message: ConsoleMessage = {
       level: "info",
@@ -73,7 +80,7 @@ export function setupConsoleInterceptor(
   };
 
   console.debug = function (...args: any[]) {
-    originalDebug.apply(console, args);
+    ORIGINAL_CONSOLE.debug.apply(console, args);
 
     const message: ConsoleMessage = {
       level: "debug",
@@ -83,12 +90,13 @@ export function setupConsoleInterceptor(
     client.sendMessage("console", message);
   };
 
-  // Cleanup
+  // Cleanup - 항상 원본으로 복구
   return () => {
-    console.log = originalLog;
-    console.warn = originalWarn;
-    console.error = originalError;
-    console.info = originalInfo;
-    console.debug = originalDebug;
+    console.log = ORIGINAL_CONSOLE.log;
+    console.warn = ORIGINAL_CONSOLE.warn;
+    console.error = ORIGINAL_CONSOLE.error;
+    console.info = ORIGINAL_CONSOLE.info;
+    console.debug = ORIGINAL_CONSOLE.debug;
+    isInterceptorActive = false;
   };
 }
