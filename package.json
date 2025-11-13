@@ -2,8 +2,8 @@
   "name": "plugin-test",
   "version": "0.1.0",
   "description": "A new DevTools plugin created by create-dev-plugin",
-  "main": "build/index.js",
-  "types": "build/index.d.ts",
+  "main": "./build/index.js",
+  "types": "./build/index.d.ts",
   "sideEffects": false,
   "scripts": {
     "build": "expo-module build",
@@ -24,8 +24,8 @@
     "expo-module.config.json"
   ],
   "license": "MIT",
-  "dependencies": {},
   "devDependencies": {
+    "@types/node": "^24.10.0",
     "@types/react": "~19.1.0",
     "expo": "~54.0.23",
     "expo-module-scripts": "^4.1.7",
@@ -34,6 +34,8 @@
     "typescript": "~5.8.3"
   },
   "peerDependencies": {
-    "expo": "*"
+    "expo": ">=54.0.0",
+    "react": "*",
+    "react-native": "*"
   }
 }
