@@ -1,12 +1,6 @@
 import type { DevToolsPluginClient } from "expo/devtools";
 
-type ConsoleLevel = "log" | "warn" | "error" | "info" | "debug";
-
-export interface ConsoleMessage {
-  level: ConsoleLevel;
-  args: any[];
-  timestamp: number;
-}
+import { ConsoleMessage } from "../types";
 
 const ORIGINAL_CONSOLE = {
   log: console.log,
