@@ -21,9 +21,20 @@ For bare React Native projects, you must ensure that you have [installed and con
 npm install plugin-test
 ```
 
-
-
-
 # Contributing
 
-Contributions are very welcome! Please refer to guidelines described in the [contributing guide]( https://github.com/expo/expo#contributing).
+Contributions are very welcome! Please refer to guidelines described in the [contributing guide](https://github.com/expo/expo#contributing).
+
+## 구현 요구사항
+
+- React Native 앱에서 발생하는 console 메시지와 네트워크 요청을 DevTools로 전송하여 디버깅에 활용할 수 있도록 한다.
+- React Native WebView 내에서 발생하는 console 메시지와 네트워크 요청도 동일하게 DevTools로 전송할 수 있도록 한다.
+
+## 세부 요구사항
+
+- console
+  - log, info, warn, error, debug 메시지를 DevTools로 전송 인터셉터 구현
+  - 전송된 client 메시지를 Webui에서 받아 표시
+- network
+  - fetch 요청을 가로채 DevTools로 전송 인터셉터 구현
+  - 전송된 network 요청을 Webui에서 받아 표시
