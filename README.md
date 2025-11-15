@@ -32,9 +32,45 @@ Contributions are very welcome! Please refer to guidelines described in the [con
 
 ## 세부 요구사항
 
-- console
-  - log, info, warn, error, debug 메시지를 DevTools로 전송 인터셉터 구현
-  - 전송된 client 메시지를 Webui에서 받아 표시
-- network
-  - fetch 요청을 가로채 DevTools로 전송 인터셉터 구현
-  - 전송된 network 요청을 Webui에서 받아 표시
+- [ ] console
+  - [x] log, info, warn, error, debug 메시지를 DevTools로 전송 인터셉터 구현
+  - [ ] 전송된 client 메시지를 Webui에서 받아 표시
+- [ ] network
+  - [ ] fetch 요청을 가로채 DevTools로 전송 인터셉터 구현
+  - [ ] 전송된 network 요청을 Webui에서 받아 표시
+
+## 사용 방법
+
+```tsx
+
+import { useDevToolPlugin } from "@package..";
+
+export default function App() {
+  useDevToolPlugin();
+
+  return (
+    // ...
+  );
+}
+
+```
+
+```tsx
+import {
+  useGetHandleConsoleMessage,
+  getWebViewInterceptorScript,
+} from "@package..";
+
+export default function WebViewComponent() {
+  const { isConsoleMessage, handleConsoleMessage } =
+    useGetHandleConsoleMessage();
+
+  return (
+    <WebView
+      source={{ uri: "https://example.com" }}
+      injectedJavaScript={getWebViewInterceptorScript()}
+      onConsoleMessage={handleConsoleMessage}
+    />
+  );
+}
+```
