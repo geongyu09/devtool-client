@@ -1,7 +1,7 @@
 {
   "name": "plugin-test-webui",
   "version": "0.0.1-private",
-  "main": "index.ts",
+  "main": "./src/index.ts",
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
