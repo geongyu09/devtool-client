@@ -1,29 +1,33 @@
 # plugin-test
 
-A new DevTools plugin created by create-dev-plugin
+React Native 앱과 WebView의 **Console**과 **Network** 요청을 실시간으로 모니터링하는 Expo DevTools 플러그인입니다.
 
-# API documentation
+## 개요
 
-- [Documentation for the latest stable release](https://docs.expo.dev/versions/latest/sdk/plugin-test/)
-- [Documentation for the main branch](https://docs.expo.dev/versions/unversioned/sdk/plugin-test/)
+Expo + webview 환경으로 개발 시 공통된 개발 경험을 제공하는 플러그인입니다.
+현재는 React Native 앱과 WebView 내부에서 발생하는 console 메시지와 네트워크 요청을 DevTools로 전송하여 디버깅에 활용할 수 있습니다.
 
-# Installation in managed Expo projects
+- **Console 모니터링**: `log`, `info`, `warn`, `error`, `debug` 메시지를 실시간으로 수집
+- **Network 모니터링**: `fetch`, `XMLHttpRequest`, `axios` 요청/응답을 실시간으로 추적
+- **WebView 지원**: WebView 내부에서 발생하는 console과 network 이벤트도 캡처
 
-For [managed](https://docs.expo.dev/archive/managed-vs-bare/) Expo projects, please follow the installation instructions in the [API documentation for the latest stable release](#api-documentation). If you follow the link and there is no documentation available then this library is not yet usable within managed projects &mdash; it is likely to be included in an upcoming Expo SDK release.
+### 주요 특징
 
-# Installation in bare React Native projects
+| 특징               | 설명                                   |
+| ------------------ | -------------------------------------- |
+| **간편한 설정**    | `useDevToolPlugin()` 한 줄로 자동 설정 |
+| **Non-invasive**   | 원본 코드 동작을 변경하지 않음         |
+| **개발 환경 전용** | Production 빌드에서 자동 비활성화      |
+| **WebView 통합**   | 하이브리드 앱 디버깅 지원              |
 
-For bare React Native projects, you must ensure that you have [installed and configured the `expo` package](https://docs.expo.dev/bare/installing-expo-modules/) before continuing.
-
-### Add the package to your npm dependencies
+### 아키텍처
 
 ```
-npm install plugin-test
+React Native App ─┬─ Console Interceptor ──┐
+                  └─ Network Interceptor ──┼──→ DevTools WebSocket ──→ DevTools UI
+                                           │
+WebView ──(postMessage)──→ RN Bridge ──────┘
 ```
-
-# Contributing
-
-Contributions are very welcome! Please refer to guidelines described in the [contributing guide](https://github.com/expo/expo#contributing).
 
 ## 구현 요구사항
 
@@ -32,9 +36,9 @@ Contributions are very welcome! Please refer to guidelines described in the [con
 
 ## 세부 요구사항
 
-- [ ] console
+- [x] console
   - [x] log, info, warn, error, debug 메시지를 DevTools로 전송 인터셉터 구현
-  - [ ] 전송된 client 메시지를 Webui에서 받아 표시
+  - [x] 전송된 client 메시지를 Webui에서 받아 표시
 - [ ] network
   - [ ] fetch 요청을 가로채 DevTools로 전송 인터셉터 구현
   - [ ] 전송된 network 요청을 Webui에서 받아 표시
@@ -143,7 +147,8 @@ export default function App() {
   }, [client]);
 
   const testAxiosRequest = () => {
-    api.get("/users")
+    api
+      .get("/users")
       .then((res) => console.log("✅ 데이터:", res.data))
       .catch((err) => console.error("❌ 에러:", err));
   };
@@ -206,8 +211,7 @@ export default function WebViewComponent() {
     <WebView
       source={{ uri: "https://example.com" }}
       injectedJavaScript={
-        getWebViewInterceptorScript() +
-        getWebViewNetworkInterceptorScript()
+        getWebViewInterceptorScript() + getWebViewNetworkInterceptorScript()
       }
       onMessage={(event) => {
         try {
